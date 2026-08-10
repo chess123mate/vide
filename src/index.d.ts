@@ -432,8 +432,11 @@ declare namespace Vide {
 		| Action<T>
 		| (() => InstanceProps<T> | undefined)
 		| InstanceProps<T>
+		| undefined
 
 	type ChildNode =
+		| Instance[]
 		| Instance
+		| undefined
 		| (() => Instance[] | Instance | undefined)
 }

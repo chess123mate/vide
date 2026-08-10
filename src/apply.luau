@@ -183,7 +183,7 @@ local function apply<T>(instance: T & Instance, properties: {}?, children: { unk
             push_cleanup(scope, clean)
         elseif cons then
             clean()
-            error("create/apply with arguments requiring cleanup, but called without a scope", 2)
+            error("create/apply with arguments requiring cleanup called without a scope", 2)
         end
     end
 

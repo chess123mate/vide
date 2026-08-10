@@ -23,7 +23,7 @@ local function branch<T>(fn: () -> T, ...): (() -> (), T)
 
         if not ok then
             destroy()
-            error(`error while running branch():\n\n{result}`, 3)
+            error(result, 0)
         end
 
         return destroy, result, ...

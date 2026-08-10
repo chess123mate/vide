@@ -49,13 +49,7 @@ local function indexes<K, V, Obj>(
             if scope == nil then -- create new scope and create component
                 local value_source = source(v)
                 local present = source(false)
-
-                local delay = nil :: number?
-                local destroy, object = branch(function()
-                    local object, t = component(value_source, i, present)
-                    delay = t
-                    return object
-                end)
+                local destroy, object, delay = branch(component, value_source, i, present)
 
                 present(true)
 

@@ -60,12 +60,7 @@ local function values<K, V, Obj>(
                 local index_source = source(i)
                 local present = source(false)
 
-                local delay = nil :: number?
-                local destroy, object = branch(function()
-                    local object, t = component(v, index_source, present)
-                    delay = t
-                    return object
-                end)
+                local destroy, object, delay = branch(component, v, index_source, present)
 
                 present(true)
 

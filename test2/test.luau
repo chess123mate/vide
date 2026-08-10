@@ -1908,7 +1908,7 @@ tests["switch()"] = wrap_root(function()
 
         local ok = pcall(function()
             switch(input) {
-                error :: any
+                function() error("") end,
             }
         end)
 

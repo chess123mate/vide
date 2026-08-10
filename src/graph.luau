@@ -24,29 +24,36 @@ local scopes_n = 0
 local scopes = {} :: { [number]: Node<any>, n: number } -- scopes stack
 local function get_scopes_n() return scopes_n end
 
-local function efn(err: string)
-    local trace = debug.traceback(err, 2)
-
-    if string.find(err, "^effect error stacktrace") then -- if effect error is nested
-        trace = string.gsub("    " .. trace, "\n", "\n    ") -- indent entire error
+local ycall do
+    local free_thread
+    local result
+    local function run_loop()
+        local thread = coroutine.running()
+        while true do
+            local fn, arg = coroutine.yield()
+            free_thread = nil
+            result = fn(arg)
+            free_thread = thread
+        end
     end
-
-    trace ..= "\nsource update stacktrace:"
-    return trace
-end
-
-local function ycall<T, U>(fn: (T) -> U, arg: T): (boolean, string|U)
-    local thread = coroutine.create(xpcall)
-
-    local resume_ok, run_ok, result = coroutine.resume(thread, fn, efn, arg)
-
-    assert(resume_ok)
-
-    if coroutine.status(thread) ~= "dead" then
-        return false, debug.traceback(thread, "attempt to yield in reactive scope")
+    ycall = function(fn, arg)
+        local thread = free_thread
+        if not thread then
+            thread = coroutine.create(run_loop)
+            coroutine.resume(thread)
+        end
+        task.spawn(thread, fn, arg)
+        if thread == free_thread then
+            return true, result
+        end
+        if coroutine.status(thread) == "dead" then
+            return false
+        else
+            local msg = debug.traceback(thread, "attempt to yield")
+            task.cancel(thread) -- Must cancel this to ensure it doesn't resume and later update `result = fn(arg)`, possibly overwriting result for a legitimate thread (could happen if this thread were to be directly resumed by another effect thread)
+            return false, msg
+        end
     end
-
-    return run_ok, result
 end
 
 local function get_scope(): Node<unknown>?
@@ -170,12 +177,12 @@ local function evaluate_node<T>(node: Node<T>, continue_on_error: boolean) -- if
             pop_scope()
 
             if not ok then
-                local msg = debug.traceback(`effect error: {new_value}`)
+                local msg = new_value or "effect errored"
                 if continue_on_error then
-                    task.spawn(error, msg, 0)
+                    task.spawn(error, debug.traceback(msg, 0), 0)
                     return false
                 else
-                    error(msg, 2)
+                    error(msg, 0)
                 end
             end
 
@@ -190,17 +197,16 @@ local function evaluate_node<T>(node: Node<T>, continue_on_error: boolean) -- if
         destroy_owned(node)
 
         push_scope(node)
-        -- Note: original used pcall instead of ycall to be faster, but if an error ever does occur then critical trace information is lost
-        local ok, new_value = ycall(node.effect :: (T) -> T, cur_value)
+        local ok, new_value = xpcall(node.effect :: (T) -> T, debug.traceback, cur_value)
         pop_scope()
 
         if not ok then
-            local msg = debug.traceback(`effect error: {new_value}`)
+            local msg = `effect error: {new_value}`
             if continue_on_error then
-                task.spawn(error, msg, 0)
+                task.spawn(error, debug.traceback(msg, 0), 0)
                 return false
             else
-                error(msg, 2)
+                error(msg, 0)
             end
         end
 

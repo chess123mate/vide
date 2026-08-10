@@ -29,7 +29,7 @@ local function root<T...>(fn: (destroy: () -> ()) -> T..., ...): (() -> (), T...
         pop_scope()
         if not ok then
             destroy()
-            error(`error while running root():\n\n{result}`, 3)
+            error(result, 0)
         end
         return destroy, result, ...
     end

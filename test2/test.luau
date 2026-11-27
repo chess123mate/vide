@@ -3297,14 +3297,6 @@ tests["graph edge cases"] = wrap_root(function()
     end
 
     do CASE "double destroy"
-        -- issue:
-        -- parent evaluates
-        -- child A queued
-        -- child B queued
-        -- child A destroys child B
-        -- child B reevaluates due to already being queued
-        -- parent destroys, destroys child B - uh oh
-
         local _,
             destroy_parent,
             parent,

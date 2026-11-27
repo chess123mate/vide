@@ -29,7 +29,7 @@ declare namespace Vide {
 	/** A value that can be animated by Vide's spring system. */
 	type Animatable = number | CFrame | Color3 | UDim | UDim2 | Vector2 | Vector3 | Rect
 
-	/** Any destructible object that can be passed to `cleanup()`. */
+	/** Any destructible object that can be passed to `cleanup()` (including instances, connections, threads, cleanup functions, and tables with Disconnect/Destroy). */
 	type Disposable =
 		| Cleanup
 		| Instance
@@ -314,7 +314,7 @@ declare namespace Vide {
 	/** Returns a new source with a value always moving towards the `goal`. The spring will oscillate around the input value until it reaches equilibrium.
 	 *
 	 * @param period The time in seconds it takes for the spring to complete one
-	 * full cycle if undamped. For a dampingRatio of 1.0, you can expect the spring to get 98% of the way there within `period` and to settle within `2 * period`.
+	 * full cycle if undamped. For the default dampingRatio of 1.0, you can expect the spring to get 98% of the way there within `period` and to settle within `2 * period`.
 	 * @param dampingRatio The amount of resistance applied to the spring.
 	 *
 	 * @returns A tuple containing the spring value source (which you can modify to set the position) and a configuration function to set the spring's position, velocity, and/or to apply impulses.

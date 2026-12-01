@@ -249,6 +249,7 @@ local function remove_dependency_counts(node) -- to be called when updating a no
         local child = node[i]
         if not node.owner then continue end -- we won't be updating this anyway
         local deps_left = node_deps_left[child]
+        if not deps_left then continue end -- It's possible for deps_left to not exist if this is a new dependency
         if deps_left > 1 then
             node_deps_left[child] = deps_left - 1
         else

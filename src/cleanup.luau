@@ -5,7 +5,7 @@ local push_cleanup = graph.push_cleanup
 local function cleanup(value: unknown)
     local scope = get_scope() or error("cannot call cleanup() outside a scope", 2)
 
-    local type_ = typeof(value)
+    local type_ = typeof(value or error("cannot cleanup a falsy value", 2))
     push_cleanup(scope,
         if type_ == "function" then value
         elseif type_ == "RBXScriptConnection" then function() value:Disconnect() end

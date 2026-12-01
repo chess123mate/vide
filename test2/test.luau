@@ -3332,6 +3332,35 @@ tests["graph edge cases"] = wrap_root(function()
         t.equals(count_B, 1) -- child B should not run again
         destroy_parent() -- should not error
     end
+
+    do CASE "changing new dep"
+        -- a-b-c-e
+        --  -d -/
+        -- 'f' goes from depending on just 'a' to depending on all values
+        local a = source(0)
+        local b = derive(function() return a() end)
+        local c = derive(function() return b() end)
+        local d = derive(function() return a() end)
+        local e = derive(function() return d() + c() end)
+        local f = effect(function() if a() == 1 then return end; b() c() d() e() end)
+        a(1)
+        a(2)
+    end
+
+    do CASE "unchanging new dep"
+        -- a-b-c-e
+        --  -d -/
+        -- 'f' goes from depending on just 'a' to depending on all values
+        -- unlike previous case, 'c' doesn't change
+        local a = source(0)
+        local b = derive(function() return a() end)
+        local c = derive(function() return math.floor(b() / 3) end)
+        local d = derive(function() return a() end)
+        local e = derive(function() return c() + d() end)
+        local f = effect(function() if a() == 1 then return end; b() c() d() e() end)
+        a(1)
+        a(2)
+    end
 end)
 
 tests["strict"] = wrap_strict(wrap_root(function()
